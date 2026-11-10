@@ -20,7 +20,7 @@ function flash(msg) {
 // El Team carga sus scripts con ?v=<build>. Este valor DEBE coincidir con el ?v= de team/index.html.
 // Comprueba contra la versión desplegada y avisa si hay una nueva (sin recargar a la fuerza: el equipo
 // puede estar escribiendo). El chip del sidebar confirma "estás en la última versión".
-const VS_TEAM_BUILD = '20261106f';
+const VS_TEAM_BUILD = '20261110a';
 (function () {
   let nueva = ''; // build nuevo detectado (si lo hay)
   const chip = () => document.getElementById('vsVerChip');
@@ -1991,7 +1991,8 @@ async function marcaCalendario(marca, silent) {
  <button class="btn btn--ghost btn--sm" id="addEstrategia">+ Estrategia</button>
  </div>
  </div>`;
- html += `<div class="marca-cal-nav"><button class="btn btn--ghost btn--sm" id="mcPrev">Anterior</button><div class="marca-cal-month">${cal.label}</div><button class="btn btn--ghost btn--sm" id="mcNext">Siguiente</button></div>` + cal.html;
+ const _calLeg = esDisenador() ? `<div class="cal-legend"><span class="cal-legend__it"><span class="cal-legend__dot cal-legend__dot--e"></span>Entrega <em>se produce ese día</em></span><span class="cal-legend__it"><span class="cal-legend__dot cal-legend__dot--p"></span>Publica <em>sale al feed</em></span></div>` : '';
+ html += `<div class="marca-cal-nav"><button class="btn btn--ghost btn--sm" id="mcPrev">Anterior</button><div class="marca-cal-month">${cal.label}</div><button class="btn btn--ghost btn--sm" id="mcNext">Siguiente</button></div>` + _calLeg + cal.html;
  if (sinFecha.length) {
  html += `<h4 class="marca-cal-sub">Sin fecha asignada</h4><div class="hub-cal">` + sinFecha.map(p => `
  <button class="hub-cal__item hub-pieza" data-id="${p.id}">

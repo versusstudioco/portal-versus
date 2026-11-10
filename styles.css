@@ -11,24 +11,24 @@
   --yel: #f59e0b;
   --ora: #ff6400;
   --blu: #4db8ff;
-  --ink: #1c1c1e;        /* iOS label */
-  --ink-60: #6b6b70;      /* secondary */
-  --ink-40: #a1a1a6;      /* tertiary */
-  --bg: #f2f2f7;          /* iOS system gray 6 */
-  --bg3: #ebebf0;
-  --bg4: #e2e2e7;
+  --ink: #1f1f22;        /* texto principal */
+  --ink-60: #5b5b61;      /* secondary */
+  --ink-40: #8a8a90;      /* tertiary */
+  --bg: #ffffff;          /* Notion: fondo blanco, no gris */
+  --bg3: #f4f4f6;
+  --bg4: #ececef;
   --card: #ffffff;
-  --line: rgba(0,0,0,0.08);
-  --line-soft: rgba(0,0,0,0.05);
-  --bd2: rgba(0,0,0,0.12);
-  /* Superficies: tarjeta blanca limpia, hairline + sombra suave (iOS) */
+  --line: rgba(0,0,0,0.09);
+  --line-soft: rgba(0,0,0,0.055);
+  --bd2: rgba(0,0,0,0.13);
+  /* Superficies planas tipo Notion: blanco, línea fina, sombra mínima, sin blur */
   --glass-bg: #ffffff;
   --glass-bg-strong: #ffffff;
-  --glass-border: rgba(0,0,0,0.06);
-  --glass-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 10px 30px rgba(0,0,0,0.05);
-  --glass-blur: saturate(1.05) blur(8px);
-  --radius: 16px;
-  --radius-sm: 12px;
+  --glass-border: rgba(0,0,0,0.09);
+  --glass-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  --glass-blur: none;
+  --radius: 11px;
+  --radius-sm: 8px;
   --font: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
 }
 
@@ -44,15 +44,9 @@ body {
   letter-spacing: -0.005em;
 }
 
-/* Fondo iOS: neutro y limpio, con un tinte de color muy leve arriba */
-body { background:
-  radial-gradient(1200px 700px at 92% -8%, rgba(249,0,0,0.035), transparent 62%),
-  radial-gradient(1000px 680px at -10% 110%, rgba(108,0,255,0.03), transparent 62%),
-  var(--bg); }
-.bg { position: fixed; inset: 0; z-index: -1; background:
-  radial-gradient(1200px 700px at 92% -8%, rgba(249,0,0,0.035), transparent 62%),
-  radial-gradient(1000px 680px at -10% 110%, rgba(108,0,255,0.03), transparent 62%),
-  var(--bg); }
+/* Fondo plano tipo Notion: blanco, sin degradados */
+body { background: var(--bg); }
+.bg { position: fixed; inset: 0; z-index: -1; background: var(--bg); }
 .blob { display: none; }
 
 /* Superficie base: tarjeta blanca, borde sutil, sombra mínima */
@@ -72,11 +66,11 @@ body { background:
   backdrop-filter: var(--glass-blur);
 }
 .card, .result-card, .mid-box, .acc-item, .est-ctx, .est-learn, .ciclo-vs {
-  box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255,255,255,0.5);
+  box-shadow: var(--glass-shadow);
 }
 
-.card, .result-card, .mid-box { transition: transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s ease; }
-.result-card:hover, .mid-box:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(17,17,17,0.09), inset 0 1px 0 rgba(255,255,255,0.5); }
+.card, .result-card, .mid-box { transition: transform .15s cubic-bezier(.2,.8,.2,1), box-shadow .15s ease, border-color .15s ease; }
+.result-card:hover, .mid-box:hover { transform: translateY(-1px); box-shadow: 0 2px 10px rgba(0,0,0,0.06); border-color: var(--bd2); }
 input, select, textarea { max-width: 100%; }
 .np-areas { margin: .2rem 0 .8rem; }
 .np-areas__lbl { display: block; font-size: .74rem; font-weight: 600; color: var(--ink-60); text-transform: uppercase; letter-spacing: .04em; margin-bottom: .5rem; }
@@ -774,6 +768,13 @@ body.dark .cal__fest { color: #f59e0b; background: rgba(245,158,11,.16); }
 .cal__when--publica { background: #16a34a; }
 .cal-pz--entrega { border-left: 3px solid #d97706; }
 .cal-pz--publica { border-left: 3px solid #16a34a; }
+/* Leyenda entrega vs publica (clara, encima del calendario) */
+.cal-legend { display: flex; gap: 1.2rem; align-items: center; flex-wrap: wrap; margin: 0 0 .7rem; font-size: .82rem; color: var(--ink-60); }
+.cal-legend__it { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; color: var(--ink); }
+.cal-legend__it em { font-style: normal; font-weight: 400; color: var(--ink-40); }
+.cal-legend__dot { width: 10px; height: 10px; border-radius: 3px; flex: 0 0 auto; }
+.cal-legend__dot--e { background: #d97706; }
+.cal-legend__dot--p { background: #16a34a; }
 
 /* ---------- Pauta (revisión) ---------- */
 .p-row { display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap; }
@@ -1019,17 +1020,14 @@ textarea.fe-in { min-height:70px; resize:vertical; }
    MODO OSCURO (Team) — mismos tokens que el portal de clientes
    ============================================================ */
 :root.dark, .dark {
-  --bg: #141414; --bg3: #242424; --bg4: #2e2e2e;
-  --ink: #ffffff; --ink-60: #b4b4b4; --ink-40: #8a8a8a;
-  --card: #1e1e1e;
-  --line: rgba(255,255,255,0.08); --line-soft: rgba(255,255,255,0.05); --bd2: rgba(255,255,255,0.16);
-  --glass-bg: #1e1e1e; --glass-bg-strong: #1e1e1e; --glass-border: rgba(255,255,255,0.09);
-  --glass-shadow: 0 4px 24px rgba(0,0,0,0.5);
+  --bg: #191919; --bg3: #262626; --bg4: #303030;
+  --ink: #ececec; --ink-60: #a9a9ad; --ink-40: #7a7a7f;
+  --card: #212121;
+  --line: rgba(255,255,255,0.09); --line-soft: rgba(255,255,255,0.055); --bd2: rgba(255,255,255,0.15);
+  --glass-bg: #212121; --glass-bg-strong: #212121; --glass-border: rgba(255,255,255,0.10);
+  --glass-shadow: 0 1px 2px rgba(0,0,0,0.4);
 }
-.dark body { background:
-  radial-gradient(1100px 640px at 88% -6%, rgba(249,0,0,0.10), transparent 60%),
-  radial-gradient(900px 620px at -8% 108%, rgba(108,0,255,0.10), transparent 60%),
-  var(--bg); }
+.dark body { background: var(--bg); }
 .dark .btn { background: #242424; color: var(--ink); }
 .dark .btn:hover { background: #2e2e2e; border-color: rgba(255,255,255,.2); }
 .dark .nav__item:hover { background: #242424; color: var(--ink); }
