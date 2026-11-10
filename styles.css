@@ -83,12 +83,12 @@ input, select, textarea { max-width: 100%; }
 /* ---------- Botones ---------- */
 .btn {
   font-family: var(--font); font-weight: 600; font-size: 0.9rem;
-  border-radius: 999px; padding: 0.55rem 1.15rem;
+  border-radius: 8px; padding: 0.5rem 0.95rem;
   cursor: pointer; transition: background .15s ease, border-color .15s ease, color .15s ease, transform .08s ease;
-  color: var(--ink); background: var(--bg3);
-  border: 1px solid transparent;
+  color: var(--ink); background: var(--card);
+  border: 1px solid var(--line);
 }
-.btn:hover { background: var(--bg4); }
+.btn:hover { background: var(--bg3); border-color: var(--bd2); }
 .btn:active { transform: scale(.97); }
 .btn--primary {
   background: var(--red); color: #fff; border: 1px solid transparent;
@@ -1165,7 +1165,7 @@ textarea.fe-in { min-height:70px; resize:vertical; }
 .md-chip { font-size: .82rem; color: var(--ink-60); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: .35rem .8rem; }
 .md-chip b { color: var(--ink); font-weight: 700; }
 .md-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; margin-bottom: 1.2rem; }
-.md-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 1rem 1.15rem; box-shadow: var(--glass-shadow); }
+.md-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.15rem; box-shadow: var(--glass-shadow); }
 .md-card__h { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-40); margin-bottom: .3rem; }
 .md-card__sub { font-size: .7rem; font-weight: 600; color: var(--ink-40); margin: .7rem 0 0; }
 .md-rows { display: flex; flex-direction: column; }
@@ -1231,9 +1231,9 @@ textarea.fe-in { min-height:70px; resize:vertical; }
 .est-card__vis.on { color: #1e8e3e; border-color: rgba(52,199,89,.4); background: rgba(52,199,89,.08); }
 
 /* Mi día v3 — hero sutil + tareas con estado/prioridad */
-.md-hero { background: linear-gradient(135deg, rgba(249,0,0,.07), rgba(108,0,255,.05)); border: 1px solid var(--glass-border); border-radius: 16px; padding: 1.05rem 1.3rem; box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255,255,255,.5); margin: .3rem 0 1rem; }
+.md-hero { background: transparent; border: none; border-radius: 0; padding: .2rem 0 .5rem; box-shadow: none; margin: .1rem 0 1.1rem; }
 .md-hero__date { font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-40); }
-.md-hero__hello { font-size: 1.25rem; font-weight: 800; letter-spacing: -.01em; margin: .15rem 0 .1rem; }
+.md-hero__hello { font-size: 1.3rem; font-weight: 700; letter-spacing: -.015em; margin: .15rem 0 .1rem; }
 .md-hero__frase { font-size: .86rem; color: var(--ink-60); font-style: italic; }
 .md-hero__chips { display: flex; gap: .9rem; flex-wrap: wrap; margin-top: .7rem; font-size: .8rem; color: var(--ink-60); }
 .md-hero__chips b { color: var(--ink); font-weight: 700; }
@@ -1338,10 +1338,10 @@ body { overflow-x: hidden; }
 }
 
 /* Dashboard v4 — tarjetas iguales, ordenadas, sutiles (estilo panel) */
-.md-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; align-items: stretch; margin-bottom: 1.2rem; }
-.md-cards .md-card { display: flex; flex-direction: column; min-height: 210px; padding: 1.1rem 1.2rem; }
+.md-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; align-items: start; margin-bottom: 1.2rem; }
+.md-cards .md-card { display: flex; flex-direction: column; min-height: 0; padding: 1.1rem 1.2rem; }
 .md-card--wide { grid-column: 1 / -1; }
-.md-card__t { display: flex; align-items: center; gap: .5rem; font-size: 1rem; font-weight: 800; letter-spacing: -.01em; margin-bottom: .7rem; }
+.md-card__t { display: flex; align-items: center; gap: .5rem; font-size: .95rem; font-weight: 700; letter-spacing: -.01em; margin-bottom: .7rem; }
 .md-count { font-size: .72rem; font-weight: 700; color: var(--ink-60); background: rgba(0,0,0,.06); border-radius: 999px; padding: 1px 8px; }
 .dark .md-count { background: rgba(255,255,255,.1); }
 .md-empty2 { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .35rem; padding: 1.2rem .5rem; }
