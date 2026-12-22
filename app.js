@@ -20,7 +20,7 @@ function flash(msg) {
 // El Team carga sus scripts con ?v=<build>. Este valor DEBE coincidir con el ?v= de team/index.html.
 // Comprueba contra la versión desplegada y avisa si hay una nueva (sin recargar a la fuerza: el equipo
 // puede estar escribiendo). El chip del sidebar confirma "estás en la última versión".
-const VS_TEAM_BUILD = '20261222c';
+const VS_TEAM_BUILD = '20261222d';
 (function () {
   let nueva = ''; // build nuevo detectado (si lo hay)
   const chip = () => document.getElementById('vsVerChip');
@@ -452,10 +452,8 @@ function flPieceCard(p) {
 }
 function boardHTML(data) {
   return `<div class="fl-top">
-      <span class="topbar__sub">${data.total || 0} piezas${data.semana ? ' esta semana' : ''} · <b>arrastra</b> una tarjeta a otra columna para cambiar su etapa</span>
       <button class="btn btn--primary btn--sm" id="flNueva">+ Nueva pieza</button>
     </div>
-    <div class="fl-hint-mobile">Desliza de lado para ver las etapas · toca una pieza para abrirla y cambiar su etapa.</div>
     <div class="fl-board">` + data.etapas.map(e => {
     const items = data.columnas[e.slug] || [];
     return `<div class="fl-col">
@@ -1587,7 +1585,7 @@ function renderMarcasGrid() {
  $('#viewSub').textContent = 'Cada marca es su universo: calendario, métricas, estrategia y archivos';
  // @ real de Instagram (si está guardado); si no hay, no inventamos un @.
  const igOf = marca => { const km = normStr(marca).replace(/[^a-z0-9]/g, ''); const it = (state.marcaHandles || []).find(h => { const u = normStr(h.user).replace(/[^a-z0-9]/g, ''), n = normStr(h.name).replace(/[^a-z0-9]/g, ''); return h.instagram && (u === km || n === km || (km && n.indexOf(km) >= 0) || (km && km.indexOf(n) >= 0)); }); return it ? '@' + it.instagram.replace(/^@/, '') : ''; };
- out.innerHTML = `<div class="marca-grid-head"><p class="topbar__sub" style="margin:0 .2rem">Toca una marca para gestionar todo lo suyo: calendario, métricas, estrategia y archivos.</p>${admin ? '<button class="btn btn--primary btn--sm" id="addMarca">+ Agregar marca</button>' : ''}</div>
+ out.innerHTML = `<div class="marca-grid-head">${admin ? '<button class="btn btn--primary btn--sm" id="addMarca">+ Agregar marca</button>' : ''}</div>
  <div class="marca-grid">` + state.hubMarcas.map(m => `
  <div class="marca-cell">
  <button class="bcard marca-card" data-marca="${esc(m.marca)}" data-sector="${esc(m.sector || '')}">
