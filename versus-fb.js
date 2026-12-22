@@ -699,6 +699,57 @@
         await fbPut('gestor/config/marcasOcultas/' + fbKey(body.marca), true);
         return { ok: true, data: { ok: true } };
       }
+      // ELIMINAR una marca Y TODOS sus datos (libera memoria). Solo admin.
+      // Sin confirm => devuelve un preview con lo que se borraría. Con confirm:true => borra.
+      if (p === '/api/marca/purgar' && method === 'POST') {
+        const s = await sesionActual();
+        if (!s || s.role !== 'admin') return { ok: false, status: 403, data: { error: 'Solo el administrador elimina marcas' } };
+        const nombre = String(body.marca || '').trim();
+        if (!nombre) return { ok: false, status: 400, data: { error: 'Falta la marca' } };
+        const norm = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+        const nn = norm(nombre);
+        // Resolver claves (login) de esta marca: por nombre/usuario en creds, + la fbKey del nombre.
+        const [credsCli, credsTeam] = await Promise.all([fbGet('creds').catch(() => ({})), fbGet('db/creds').catch(() => ({}))]);
+        const keys = new Set([fbKey(nombre)]);
+        [credsCli, credsTeam].forEach(cs => Object.entries(cs || {}).forEach(([u, v]) => { if (v && (norm(v.name) === nn || norm(u) === nn)) keys.add(u); }));
+        const hasKey = b => keys.has(b);
+        const asArr = x => Array.isArray(x) ? x.filter(Boolean) : (x && typeof x === 'object' ? Object.values(x).filter(Boolean) : []);
+        const db = (await fbGet('db').catch(() => ({}))) || {};
+        const cycles = asArr(db.cycles), pubs = asArr(db.publications), metrics = asArr(db.metrics), objectives = asArr(db.objectives), pauta = asArr(db.pauta);
+        const wm = db.weekMetrics || {};
+        const wmKeys = Object.keys(wm).filter(k => hasKey(k.split('__')[0]));
+        const piezasObj = (await fbGet('gestor/piezas').catch(() => ({}))) || {};
+        const piezaIds = Object.keys(piezasObj).filter(id => norm((piezasObj[id] || {}).marca) === nn);
+        const counts = {
+          ciclos: cycles.filter(c => hasKey(c.brand)).length,
+          publicaciones: pubs.filter(x => hasKey(x.brand)).length,
+          metricas: metrics.filter(x => hasKey(x.brand)).length,
+          objetivos: objectives.filter(x => hasKey(x.brand)).length,
+          pauta: pauta.filter(x => hasKey(x.brand)).length,
+          semanas: wmKeys.length,
+          piezas: piezaIds.length,
+          logins: [...keys].filter(k => (credsCli && credsCli[k]) || (credsTeam && credsTeam[k])).length
+        };
+        if (!body.confirm) return { ok: true, data: { preview: true, counts } };
+        // EJECUTAR el borrado
+        await fbPut('db/cycles', cycles.filter(c => !hasKey(c.brand)));
+        await fbPut('db/publications', pubs.filter(x => !hasKey(x.brand)));
+        await fbPut('db/metrics', metrics.filter(x => !hasKey(x.brand)));
+        await fbPut('db/objectives', objectives.filter(x => !hasKey(x.brand)));
+        await fbPut('db/pauta', pauta.filter(x => !hasKey(x.brand)));
+        for (const k of wmKeys) await fbDelete('db/weekMetrics/' + k).catch(() => {});
+        for (const key of keys) {
+          await fbDelete('db/brandCfg/' + key).catch(() => {});
+          await fbDelete('db/platCfg/' + key).catch(() => {});
+          await fbDelete('db/pautaOn/' + key).catch(() => {});
+          await fbDelete('db/creds/' + key).catch(() => {});
+          await fbDelete('creds/' + key).catch(() => {});
+        }
+        for (const id of piezaIds) await fbDelete('gestor/piezas/' + id).catch(() => {});
+        await fbPut('gestor/config/marcasOcultas/' + fbKey(nombre), true).catch(() => {});
+        await fbDelete('gestor/config/marcasExtra/' + fbKey(nombre)).catch(() => {});
+        return { ok: true, data: { ok: true, counts } };
+      }
       if (p === '/api/marca/add' && method === 'POST') {
         const s = await sesionActual();
         if (!s || s.role !== 'admin') return { ok: false, status: 403, data: { error: 'Solo el admin agrega marcas' } };

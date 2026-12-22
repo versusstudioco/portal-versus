@@ -20,7 +20,7 @@ function flash(msg) {
 // El Team carga sus scripts con ?v=<build>. Este valor DEBE coincidir con el ?v= de team/index.html.
 // Comprueba contra la versión desplegada y avisa si hay una nueva (sin recargar a la fuerza: el equipo
 // puede estar escribiendo). El chip del sidebar confirma "estás en la última versión".
-const VS_TEAM_BUILD = '20261222a';
+const VS_TEAM_BUILD = '20261222b';
 (function () {
   let nueva = ''; // build nuevo detectado (si lo hay)
   const chip = () => document.getElementById('vsVerChip');
@@ -1601,18 +1601,29 @@ function renderMarcasGrid() {
  </div>
  <div class="bcard-foot">Gestionar marca</div>
  </button>
- ${admin ? `<button class="marca-del" data-delmarca="${esc(m.marca)}" title="Eliminar marca">✕</button>` : ''}
+ ${admin ? `<button class="marca-del" data-delmarca="${esc(m.marca)}" title="Eliminar marca y todos sus datos (libera memoria)">✕</button>` : ''}
  </div>`).join('') + '</div>';
  $$('.marca-card').forEach(c => c.addEventListener('click', (e) => { e.preventDefault(); const el = e.currentTarget; const mk = el.dataset.marca; if (mk) openMarca(mk, el.dataset.sector); }));
  const am = $('#addMarca'); if (am) am.addEventListener('click', addMarcaPrompt);
  $$('[data-delmarca]').forEach(b => b.addEventListener('click', async (e) => {
  e.stopPropagation();
  const marca = b.dataset.delmarca;
- if (!confirm(`¿Quitar «${marca}» de la lista de marcas?\n\nSe oculta del portal (no se borra su historial en la base de datos) y la puedes volver a agregar cuando quieras.`)) return;
  b.disabled = true;
- const r = await api('/api/marca/remove', { method: 'POST', body: { marca } });
- if (r.ok) { state.hubMarcas = state.hubMarcas.filter(x => x.marca !== marca); renderMarcasGrid(); }
- else { alert(r.data.error || 'No se pudo'); b.disabled = false; }
+ // 1) Vista previa: qué se borraría
+ const pv = await api('/api/marca/purgar', { method: 'POST', body: { marca } });
+ if (!pv.ok) { alert(pv.data.error || 'No se pudo revisar la marca'); b.disabled = false; return; }
+ const c = pv.data.counts || {};
+ const total = (c.ciclos || 0) + (c.publicaciones || 0) + (c.piezas || 0) + (c.metricas || 0) + (c.semanas || 0) + (c.objetivos || 0) + (c.pauta || 0);
+ const resumen = `• ${c.ciclos || 0} ciclos\n• ${c.publicaciones || 0} publicaciones\n• ${c.piezas || 0} piezas de producción\n• ${c.metricas || 0} métricas · ${c.semanas || 0} semanas · ${c.objetivos || 0} objetivos · ${c.pauta || 0} pauta\n• ${c.logins || 0} acceso(s) de cliente`;
+ // 2) Confirmación con resumen
+ if (!confirm(`ELIMINAR «${marca}» y TODOS sus datos (para liberar memoria).\n\nSe borrará para siempre:\n${resumen}\n\n⚠️ Esto NO se puede deshacer. ¿Continuar?`)) { b.disabled = false; return; }
+ // 3) Confirmación escribiendo el nombre
+ const typed = prompt(`Última confirmación. Escribe el nombre de la marca para borrarla:\n\n${marca}`);
+ if (!typed || typed.trim().toLowerCase() !== marca.trim().toLowerCase()) { alert('El nombre no coincide — cancelado. No se borró nada.'); b.disabled = false; return; }
+ // 4) Ejecutar
+ const r = await api('/api/marca/purgar', { method: 'POST', body: { marca, confirm: true } });
+ if (r.ok) { flash('Marca y todos sus datos eliminados ✓'); state.hubMarcas = state.hubMarcas.filter(x => x.marca !== marca); renderMarcasGrid(); }
+ else { alert(r.data.error || 'No se pudo eliminar'); b.disabled = false; }
  }));
  bindLogoFit(out);
 }
