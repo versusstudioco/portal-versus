@@ -20,7 +20,7 @@ function flash(msg) {
 // El Team carga sus scripts con ?v=<build>. Este valor DEBE coincidir con el ?v= de team/index.html.
 // Comprueba contra la versión desplegada y avisa si hay una nueva (sin recargar a la fuerza: el equipo
 // puede estar escribiendo). El chip del sidebar confirma "estás en la última versión".
-const VS_TEAM_BUILD = '20261110b';
+const VS_TEAM_BUILD = '20261222a';
 (function () {
   let nueva = ''; // build nuevo detectado (si lo hay)
   const chip = () => document.getElementById('vsVerChip');
@@ -257,11 +257,8 @@ function revelarWorkspaces(me) {
  const tareas = document.getElementById('nav_mistareas');
  if (tareas) tareas.classList.remove('hidden');
  const secW = document.getElementById('navWorkSec'); if (secW) secW.hidden = false;
- // Estrategia → Radar (Estrategia o admin)
- const verRadar = esAdmin || esArea(me, 'estrateg');
- const radar = document.getElementById('nav_radar');
- if (radar) radar.classList.toggle('hidden', !verRadar);
- const secE = document.getElementById('navEstSec'); if (secE) secE.hidden = !verRadar;
+ // Sección Admin (Equipo) — solo admin
+ const secE = document.getElementById('navEstSec'); if (secE) secE.hidden = !esAdmin;
 }
 
 /* ---------------- Meta / selects ---------------- */
@@ -274,9 +271,8 @@ async function loadMeta() {
  fillSelect('#fPlatform', (data.platforms || []).map(p => ({ v: p, l: PLATFORM_LABEL[p] })), 'v', 'l', 'Todas');
  fillSelect('#fType', data.types || [], 'slug', 'label', 'Orgánico + Ads');
  // Selects de generadores (todos aceptan texto libre en el campo de tema)
- ['#rCountry', '#iCountry', '#hCountry'].forEach(id => fillSelect(id, data.countries, 'code', 'label'));
+ ['#iCountry', '#hCountry'].forEach(id => fillSelect(id, data.countries, 'code', 'label'));
  ['#iCategory', '#hCategory'].forEach(id => fillSelect(id, data.contentCategories || [], 'slug', 'label', 'Sin tono específico'));
- fillSelect('#rCategory', data.contentCategories || [], 'slug', 'label', 'Sin tono específico');
  fillSelect('#cCountry', data.countries, 'code', 'label');
  fillSelect('#cCategory', data.contentCategories || [], 'slug', 'label', 'Sin tono específico');
  fillSelect('#cObjetivo', data.captionObjectives || [], 'slug', 'label');
@@ -286,14 +282,6 @@ async function loadMeta() {
  if (sel && data.marcas) { data.marcas.forEach(m => { const o = document.createElement('option'); o.value = m.marca; o.textContent = m.marca; sel.appendChild(o); }); }
  });
  initCaptionContext();
- // Chips de sugerencia: atajos, pero el campo acepta cualquier palabra.
- const chips = $('#rChips');
- chips.innerHTML = '<span class="chips__label">Sugerencias:</span>' +
- (data.niches || []).map(n => `<button class="chip" data-topic="${esc(n.label)}">${esc(n.label)}</button>`).join('');
- $$('#rChips .chip').forEach(c => c.addEventListener('click', () => {
- $('#rTopic').value = c.dataset.topic;
- loadRadar(false);
- }));
  ['#iPlatform', '#cPlatform', '#hPlatform'].forEach(id =>
  fillSelect(id, data.platforms.map(p => ({ v: p, l: PLATFORM_LABEL[p] })), 'v', 'l'));
 }
@@ -1915,7 +1903,7 @@ function cuandoLbl(p) { return piezaLista(p) ? 'publica' : 'entrega'; }
 
 /* --- Calendario de la marca (grid mensual) + Agregar creativo --- */
 const TIPOS_CREATIVO = ['Post', 'Carrusel', 'Reel', 'Banner', 'Historia'];
-function buildMonthGrid(piezas, refISO) {
+function buildMonthGrid(piezas, refISO, opts = {}) {
  const [y, m] = refISO.split('-').map(Number);
  const ym = `${y}-${String(m).padStart(2, '0')}`;
  const soyDis = esDisenador(); // solo el diseñador ve la etiqueta entrega/publica
@@ -3317,7 +3305,7 @@ async function loadCalendario(silent) {
      celdas += `<div class="cal__cell ${iso === hoyISO ? 'cal__cell--hoy' : ''}${fest ? ' cal__cell--festivo' : ''}" data-iso="${iso}"${fest ? ` title="Festivo: ${esc(fest)}"` : ''}>
  <div class="cal__num">${d}</div>
  ${fest ? `<div class="cal__fest">🇨🇴 ${esc(fest)}</div>` : ''}
- ${items.map(p => `<div class="cal__item cal-pz${soyDis ? ' cal-pz--' + cuandoLbl(p) : ''}" draggable="true" data-id="${p.id}" title="${esc(p.marca)} · ${esc(p.tipo)} · ${esc(p.etapa)}${soyDis ? ' — ' + (piezaLista(p) ? 'se publica' : 'se entrega') + ' este día' : ''} (arrastra para cambiarlo)"><span class="cal__dot cal__dot--${esc(p.etapa)}"></span>${tipoIcon(p.tipo)}<span class="cal__txt">${esc(p.marca)}</span>${soyDis ? `<span class="cal__when cal__when--${cuandoLbl(p)}" title="${piezaLista(p) ? 'Publicación' : 'Entrega'}">${piezaLista(p) ? 'P' : 'E'}</span>` : ''}</div>`).join('')}
+ ${items.map(p => { const bc = marcaColor(p.marca); return `<div class="cal__item cal-pz cal-pz--marca${soyDis ? ' cal-pz--' + cuandoLbl(p) : ''}" style="border-left:3px solid ${bc}" draggable="true" data-id="${p.id}" title="${esc(p.marca)} · ${esc(p.tipo)} · ${esc(p.etapa)}${soyDis ? ' — ' + (piezaLista(p) ? 'se publica' : 'se entrega') + ' este día' : ''} (arrastra para cambiarlo)"><span class="cal__dot cal__dot--${esc(p.etapa)}"></span>${tipoIcon(p.tipo)}<span class="cal__txt"><span class="cal__marca" style="color:${bc}">${esc(p.marca)}</span> <span class="cal__ty">${esc(p.tipo)}</span></span>${soyDis ? `<span class="cal__when cal__when--${cuandoLbl(p)}" title="${piezaLista(p) ? 'Publicación' : 'Entrega'}">${piezaLista(p) ? 'P' : 'E'}</span>` : ''}</div>`; }).join('')}
  </div>`;
    }
    out.innerHTML = `<div class="cal-toolbar">
@@ -3469,25 +3457,7 @@ function renderTrends(list) {
  `).join('');
 }
 
-/* ---------------- Radar de tendencias ---------------- */
-$('#rGenerate').addEventListener('click', () => loadRadar(false));
-$('#rRefresh').addEventListener('click', () => loadRadar(true));
-
-async function loadRadar(refresh) {
- const out = $('#radarOut');
- const topic = $('#rTopic').value.trim();
- const country = $('#rCountry').value, category = $('#rCategory').value;
- if (!topic) { out.innerHTML = '<div class="empty">Escribe cualquier palabra o tema para analizar.</div>'; $('#rTopic').focus(); return; }
- out.innerHTML = '<div class="loading"><div class="spinner"></div>Cruzando Google Trends y Google News… analizando…</div>';
- const params = new URLSearchParams({ topic, country });
- if (category) params.set('category', category);
- if (refresh) params.set('refresh', '1');
- const { ok, data } = await api('/api/radar?' + params.toString());
- if (!ok) { out.innerHTML = `<div class="empty">${esc(data.error || 'No se pudo generar el radar.')}</div>`; return; }
- renderRadar(out, data, topic, country);
-}
-// Enter en el campo dispara el análisis.
-$('#rTopic').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); loadRadar(false); } });
+/* Radar de tendencias — retirado del portal (función eliminada por pedido). */
 
 function renderRadar(out, d, topic, country) {
  const countryL = (state.meta.countries.find(x => x.code === country) || {}).label || country;

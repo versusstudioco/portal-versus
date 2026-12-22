@@ -775,6 +775,10 @@ body.dark .cal__fest { color: #f59e0b; background: rgba(245,158,11,.16); }
 .cal-legend__dot { width: 10px; height: 10px; border-radius: 3px; flex: 0 0 auto; }
 .cal-legend__dot--e { background: #d97706; }
 .cal-legend__dot--p { background: #16a34a; }
+/* Calendario GENERAL: cada tarjeta se diferencia por cliente (nombre en color + borde de la marca) */
+.cal__marca { font-weight: 700; }
+.cal__ty { color: var(--ink-40); font-weight: 500; }
+.cal-pz--marca .cal__txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---------- Pauta (revisión) ---------- */
 .p-row { display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap; }
