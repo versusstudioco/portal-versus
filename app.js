@@ -20,7 +20,7 @@ function flash(msg) {
 // El Team carga sus scripts con ?v=<build>. Este valor DEBE coincidir con el ?v= de team/index.html.
 // Comprueba contra la versión desplegada y avisa si hay una nueva (sin recargar a la fuerza: el equipo
 // puede estar escribiendo). El chip del sidebar confirma "estás en la última versión".
-const VS_TEAM_BUILD = '20261222b';
+const VS_TEAM_BUILD = '20261222c';
 (function () {
   let nueva = ''; // build nuevo detectado (si lo hay)
   const chip = () => document.getElementById('vsVerChip');
@@ -3180,7 +3180,6 @@ async function loadInicio(silent) {
  let html = `<div class="md-hero">
    <div class="md-hero__date">${esc(fechaLarga)}</div>
    <div class="md-hero__hello">${saludo}, ${primer}</div>
-   <div class="md-hero__frase">${esc(frase)}</div>
    <div class="md-hero__chips"><span><b>${hoy.length}</b> hoy</span>${me.area ? `<span>${esc(me.area)}</span>` : ''}</div>
  </div>
  <div class="md-actions"><button class="btn btn--primary btn--sm" id="mdNewTask">+ Nueva tarea</button><button class="btn btn--ghost btn--sm" id="mdNewContent">+ Nuevo contenido</button></div>
@@ -3326,7 +3325,6 @@ async function loadCalendario(silent) {
    <button class="btn btn--ghost btn--sm" id="calNewEst">+ Estrategia</button>
  </div>
  <div class="marca-cal-nav"><button class="btn btn--ghost btn--sm" id="calPrev">Anterior</button><div class="marca-cal-month">${esc(CAL_MESES[m - 1])} ${y}</div><button class="btn btn--ghost btn--sm" id="calNext">Siguiente</button></div>
- <p class="topbar__sub" style="margin-bottom:1rem">${enMes} pieza(s) en ${esc(CAL_MESES[m - 1])} ${y} · toca una para ver el guion y la etapa</p>
  <div class="cal">${celdas}</div>`;
    $$('.cal-pz').forEach(el => {
      el.addEventListener('click', () => { if (!el._drag) openPieza(el.dataset.id); });
